@@ -238,6 +238,15 @@
             left: 50%;
         }
 
+        .ai-mode-active .scene {
+            animation: aiSceneSpin 8s linear infinite;
+        }
+
+        @keyframes aiSceneSpin {
+            from { transform: rotateY(0deg) rotateX(10deg); }
+            to { transform: rotateY(360deg) rotateX(10deg); }
+        }
+
         /* AI Mode Visor Scan */
         .scan-bar {
             position: absolute;
@@ -356,11 +365,9 @@
 
             if (isAI) {
                 btn.innerText = "Stop AI Analysis";
-                scene.style.transition = "transform 8s infinite linear";
-                scene.style.transform = "rotateY(360deg) rotateX(10deg)";
+                scene.style.transform = "";
             } else {
                 btn.innerText = "Start AI Analysis";
-                scene.style.transition = "transform 0.6s ease-out";
                 scene.style.transform = "rotateY(0deg) rotateX(0deg)";
             }
         }

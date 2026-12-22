@@ -98,8 +98,8 @@ test("all pages provide search description and theme metadata", () => {
 
 test("landing particle animation avoids redundant work and respects user motion settings", () => {
   const html = readPage("blog.html");
-  assert.match(html, /prefers-reduced-motion:\\s*reduce/);
-  assert.match(html, /document\\.hidden/);
+  assert.match(html, /prefers-reduced-motion:\s*reduce/);
+  assert.match(html, /document\.hidden/);
   assert.match(html, /cancelAnimationFrame/);
   assert.match(html, /b = a \\+ 1/);
   assert.match(html, /distanceSquared/);

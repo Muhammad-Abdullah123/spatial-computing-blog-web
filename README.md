@@ -157,7 +157,7 @@ The project is being improved with responsive layouts, keyboard-friendly control
 
 - This is an educational front-end demonstration, not a production spatial-computing platform.
 - Camera-based tracking quality depends on lighting, camera quality, browser support, and user permission.
-- No automated test, lint, or package-manager workflow is currently configured.
+- Automated static regression checks are available through `npm test`; full browser-based visual, accessibility, and device testing remains a separate manual step.
 - A production deployment URL and project license have not been specified in this repository.
 
 ## 🛠️ Future improvements

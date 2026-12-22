@@ -358,10 +358,10 @@
 
         // 3. AI Mode Toggle
         function toggleAI() {
+            const btn = document.getElementById('aiBtn');
             isAI = !isAI;
             document.body.classList.toggle('ai-mode-active');
             btn.setAttribute('aria-pressed', String(isAI));
-            const btn = document.getElementById('aiBtn');
 
             if (isAI) {
                 btn.innerText = "Stop AI Analysis";

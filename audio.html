@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050816">
+  <meta name="description" content="An interactive browser-based spatial audio positioning demo.">
+  <title>Spatial Audio | Spatial Core</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050816;
+      --panel: rgba(14, 24, 43, .82);
+      --cyan: #36e7f5;
+      --purple: #9b8cff;
+      --text: #eef5ff;
+      --muted: #9aabc3;
+      --border: rgba(130, 190, 255, .18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; margin: 0; padding: 28px;
+      display: grid; place-items: center;
+      color: var(--text); font-family: Inter, system-ui, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #102b4a 0, transparent 35%),
+                  radial-gradient(circle at 85% 85%, #21184a 0, transparent 32%), var(--bg);
+    }
+    .shell { width: min(100%, 920px); }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:28px; }
+    .brand { font-weight:800; letter-spacing:.12em; }
+    .brand span { color:var(--cyan); }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .panel {
+      padding:clamp(22px, 5vw, 48px); border:1px solid var(--border);
+      border-radius:28px; background:var(--panel); backdrop-filter:blur(18px);
+      box-shadow:0 24px 80px rgba(0,0,0,.35);
+    }
+    .eyebrow { color:var(--cyan); text-transform:uppercase; letter-spacing:.2em; font-size:.75rem; font-weight:700; }
+    h1 { font-size:clamp(2.2rem, 6vw, 4.5rem); line-height:1.02; margin:14px 0; }
+    .intro { color:var(--muted); max-width:650px; line-height:1.7; }
+    .stage {
+      position:relative; min-height:250px; margin:34px 0 28px; overflow:hidden;
+      border:1px solid var(--border); border-radius:22px;
+      background:linear-gradient(135deg, rgba(54,231,245,.06), rgba(155,140,255,.08));
+      display:grid; place-items:center;
+    }
+    .stage::before, .stage::after {
+      content:""; position:absolute; width:min(62vw, 430px); height:min(62vw, 430px);
+      border:1px solid rgba(54,231,245,.18); border-radius:50%;
+    }
+    .stage::after { width:min(42vw, 290px); height:min(42vw, 290px); border-color:rgba(155,140,255,.25); }
+    .axis { position:absolute; width:80%; height:1px; background:linear-gradient(90deg,transparent,var(--cyan),transparent); }
+    .listener { z-index:1; width:52px; height:52px; border-radius:50%; display:grid; place-items:center;
+      background:rgba(54,231,245,.12); border:1px solid var(--cyan); box-shadow:0 0 32px rgba(54,231,245,.25); }
+    .source {
+      position:absolute; z-index:2; left:50%; top:50%; width:22px; height:22px;
+      border-radius:50%; background:var(--purple); box-shadow:0 0 24px var(--purple);
+      transform:translate(-50%,-50%);
+      transition:left .15s ease;
+    }
+    .source::after { content:"AUDIO SOURCE"; position:absolute; top:30px; left:50%; transform:translateX(-50%);
+      white-space:nowrap; font-size:.65rem; letter-spacing:.12em; color:var(--muted); }
+    .controls { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .control { padding:18px; border:1px solid var(--border); border-radius:16px; background:rgba(255,255,255,.025); }
+    .control-head { display:flex; justify-content:space-between; gap:12px; margin-bottom:14px; font-weight:600; }
+    output { color:var(--cyan); font-variant-numeric:tabular-nums; }
+    input[type="range"] { width:100%; accent-color:var(--cyan); cursor:pointer; }
+    .actions { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:24px; }
+    button {
+      border:1px solid var(--cyan); border-radius:999px; padding:13px 22px;
+      color:#041016; background:var(--cyan); font-weight:800; cursor:pointer;
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    button:hover { transform:translateY(-2px); box-shadow:0 8px 26px rgba(54,231,245,.2); }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline:3px solid var(--purple); outline-offset:4px; }
+    button.secondary { color:var(--cyan); background:transparent; }
+    #status { color:var(--muted); font-size:.9rem; }
+    .note { margin-top:24px; color:var(--muted); font-size:.85rem; line-height:1.6; }
+    @media (max-width:640px) {
+      body { padding:16px; }
+      .topbar { align-items:flex-start; flex-direction:column; }
+      .controls { grid-template-columns:1fr; }
+      .stage { min-height:210px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; }
+    }
+  </style>
+    <link rel="stylesheet" href="responsive-accessibility.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+  <main class="shell" id="main-content">
+    <header class="topbar">
+      <div class="brand">SPATIAL<span>//</span>CORE</div>
+      <a href="slider.html" aria-label="Return to the platform">← Back to platform</a>
+    </header>
+
+    <section class="panel" aria-labelledby="page-title">
+      <p class="eyebrow">Immersive interface / Audio lab</p>
+      <h1 id="page-title">Spatial Audio</h1>
+      <p class="intro">Move the sound source from left to right and adjust its level. This small Web Audio API demo illustrates stereo positioning in the browser; it does not require an audio file.</p>
+
+      <div class="stage" role="img" aria-label="Visual representation of a listener and a movable audio source">
+        <div class="axis"></div>
+        <div class="listener" aria-hidden="true">◉</div>
+        <div class="source" id="sourceDot" aria-hidden="true"></div>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <div class="control-head"><label for="pan">Audio position</label><output id="panValue" for="pan">Center</output></div>
+          <input id="pan" type="range" min="-1" max="1" value="0" step="0.01">
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="volume">Volume</label><output id="volumeValue" for="volume">20%</output></div>
+          <input id="volume" type="range" min="0" max="0.5" value="0.2" step="0.01">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="playButton" type="button">▶ Play demo tone</button>
+        <button id="stopButton" class="secondary" type="button">Stop</button>
+        <span id="status" role="status" aria-live="polite">Audio is stopped. Press Play to begin.</span>
+      </div>
+      <p class="note">Use headphones at a comfortable volume for the clearest left/right effect. Audio starts only after you press Play. Your browser may ask for permission or may not support stereo panning.</p>
+    </section>
+  </main>
+
+  <script>
+    const pan = document.getElementById("pan");
+    const volume = document.getElementById("volume");
+    const panValue = document.getElementById("panValue");
+    const volumeValue = document.getElementById("volumeValue");
+    const sourceDot = document.getElementById("sourceDot");
+    const playButton = document.getElementById("playButton");
+    const stopButton = document.getElementById("stopButton");
+    const status = document.getElementById("status");
+
+    let audioContext;
+    let oscillator;
+    let gainNode;
+    let panner;
+
+    function updatePosition() {
+      const position = Number(pan.value);
+      sourceDot.style.left = `${50 + position * 38}%`;
+      panValue.textContent = position < -0.04 ? `Left ${Math.round(Math.abs(position) * 100)}%`
+        : position > 0.04 ? `Right ${Math.round(position * 100)}%` : "Center";
+      if (panner && audioContext) {
+        panner.pan.setTargetAtTime(position, audioContext.currentTime, 0.025);
+      }
+    }
+
+    function updateVolume() {
+      const level = Number(volume.value);
+      volumeValue.textContent = `${Math.round(level * 200)}%`;
+      if (gainNode && audioContext) {
+        gainNode.gain.setTargetAtTime(level, audioContext.currentTime, 0.025);
+      }
+    }
+
+    async function startAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        status.textContent = "Web Audio API is not supported in this browser.";
+        return;
+      }
+
+      try {
+        if (!audioContext) {
+          audioContext = new AudioContextClass();
+          oscillator = audioContext.createOscillator();
+          gainNode = audioContext.createGain();
+          panner = audioContext.createStereoPanner();
+          oscillator.type = "sine";
+          oscillator.frequency.value = 220;
+          oscillator.connect(panner);
+          panner.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          oscillator.start();
+        }
+        await audioContext.resume();
+        updatePosition();
+        updateVolume();
+        playButton.disabled = true;
+        status.textContent = "Playing a 220 Hz demo tone. Adjust position and volume above.";
+      } catch (error) {
+        status.textContent = "Audio could not start. Check browser audio support and try again.";
+      }
+    }
+
+    async function stopAudio() {
+      if (audioContext && audioContext.state !== "closed") {
+        await audioContext.suspend();
+      }
+      playButton.disabled = false;
+      status.textContent = "Audio is stopped.";
+    }
+
+    pan.addEventListener("input", updatePosition);
+    volume.addEventListener("input", updateVolume);
+    playButton.addEventListener("click", startAudio);
+    stopButton.addEventListener("click", stopAudio);
+    updatePosition();
+    updateVolume();
+  </script>
+</body>
+</html>

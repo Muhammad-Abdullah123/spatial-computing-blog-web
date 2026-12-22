@@ -124,13 +124,15 @@
             display: block;
         }
     </style>
+    <link rel="stylesheet" href="responsive-accessibility.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <div id="canvas-container"></div>
 
-    <div id="ui-layer">
+    <div id="main-content" role="main" tabindex="-1">
         <div class="header">
             <span class="tag" style="color:#00f2fe">Wide-Field Projection</span>
             <h1>MEGA<br>OPTICS</h1>
@@ -142,7 +144,7 @@
                 Wide-orbit mode enabled. Lenses are positioned for peripheral immersion. System efficiency at standard
                 diffraction.
             </p>
-            <button class="ai-btn" onclick="toggleAI()">
+            <button class="ai-btn" type="button" aria-pressed="false" onclick="toggleAI()">
                 <div class="status-dot" id="dot"></div>
                 <span id="btn-text">Engage Large Orbit AI</span>
             </button>
@@ -156,11 +158,7 @@
         NEURAL_SYNC: <span id="sync-stat">OFF</span>
     </div>
     <div>
-        <a href="slider.html">
-            <button
-                style="position: absolute; bottom: 50px; right: 50px; pointer-events: auto; border-radius: 20px; border-color: #00f2fe;">
-                <img src="home.png"> </button>
-        </a>
+        <a class="home-link" href="slider.html" aria-label="Back to platform"><img src="home.png" alt=""></a>
     </div>
 
     <script>
@@ -264,6 +262,7 @@
         // --- 6. AI TRANSITION (Large Orbit to Focus) ---
         function toggleAI() {
             aiActive = !aiActive;
+            document.querySelector(".ai-btn").setAttribute("aria-pressed", String(aiActive));
             const dot = document.getElementById('dot');
             const btn = document.getElementById('btn-text');
             const laserStat = document.getElementById('laser-stat');

@@ -137,15 +137,17 @@
             letter-spacing: 0.5px;
         }
     </style>
+    <link rel="stylesheet" href="responsive-accessibility.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <div id="spatial-canvas"></div>
 
     <video class="input_video" autoplay playsinline></video>
 
-    <div class="vision-window">
+    <div class="vision-window" id="main-content" role="main" tabindex="-1">
         <h1>Spatial Computing Node</h1>
         <p>Neural engine active. Use your hands to navigate the data structure.</p>
 
@@ -164,11 +166,7 @@
                 <span class="gesture-label">2 HANDS: SCALE</span>
             </div>
             <div>
-                <a href="blog.html" style="text-decoration: none;">
-                    <button
-                        style="padding: 10px 20px; border-radius: 25px; background-color: #00e5ff; color: #030305; font-weight: 600; border: none; cursor: pointer;">
-                        <img src="home.png"></button>
-                </a>
+                <a class="home-link" href="blog.html" aria-label="Back to home"><img src="home.png" alt=""></a>
             </div>
         </div>
     </div>

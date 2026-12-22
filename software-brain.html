@@ -256,20 +256,22 @@
         }
     </style>
 
+    <link rel="stylesheet" href="responsive-accessibility.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <!-- Neural Fiber Background -->
     <div class="fiber-bg" id="fiberLayer"></div>
 
     <!-- UI Overlay -->
-    <div class="hud">
+    <div class="hud" id="main-content" role="main" tabindex="-1">
         <h1>SPATIAL_PROC_CORE_v1</h1>
         <p>Software Mapping Engine</p>
 
         <div class="ai-controls">
-            <button class="btn-ai" onclick="toggleAI()">Initialize Neural Scan</button>
+            <button class="btn-ai" type="button" aria-pressed="false" onclick="toggleAI()">Initialize Neural Scan</button>
         </div>
     </div>
 
@@ -330,10 +332,7 @@
         </div>
     </div>
     <div>
-        <a href="slider.html">
-            <button style="position: absolute; bottom: 50px; left: 50px; pointer-events: auto; border-radius: 20px;">
-                <img src="home.png"> </button>
-        </a>
+        <a class="home-link" href="slider.html" aria-label="Back to platform"><img src="home.png" alt=""></a>
     </div>
 
     <script>
@@ -352,6 +351,7 @@
 
         // 2. 3D Action: Mouse Parallax
         document.addEventListener('mousemove', (e) => {
+            if (isAI) return;
             const x = (window.innerWidth / 2 - e.pageX) / 25;
             const y = (window.innerHeight / 2 - e.pageY) / 25;
             scene.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
@@ -361,8 +361,10 @@
         function toggleAI() {
             isAI = !isAI;
             document.body.classList.toggle('ai-mode-active');
+            btn.setAttribute('aria-pressed', String(isAI));
             const btn = document.querySelector('.btn-ai');
             btn.innerText = isAI ? "Stop Neural Scan" : "Initialize Neural Scan";
+            if (!isAI) scene.style.transform = "rotateY(0deg) rotateX(0deg)";
         }
     </script>
 </body>

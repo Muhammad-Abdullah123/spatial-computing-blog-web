@@ -21,7 +21,6 @@
             padding: 0;
             box-sizing: border-box;
             font-family: 'Segoe UI', system-ui, sans-serif;
-            user-select: none;
         }
 
         body {
@@ -382,9 +381,11 @@
             transform: scale(1.1);
         }
     </style>
+    <link rel="stylesheet" href="responsive-accessibility.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <canvas id="ai-matrix"></canvas>
 
@@ -392,12 +393,12 @@
         <div class="logo">SPATIAL<span>//</span>CORE</div>
         <nav>
             <a href="blog.html">HOME</a>
-            <a href="slider.html">PLATEFORM</a>
-            <a href="virtual-moving.html"> WORKING-Developers</a>
+            <a href="slider.html">PLATFORM</a>
+            <a href="virtual-moving.html">HAND TRACKING</a>
         </nav>
     </header>
 
-    <div class="scene">
+    <div class="scene" id="main-content" role="main" tabindex="-1">
 
         <div class="flow-ring ring-1"></div>
         <div class="flow-ring ring-2"></div>
@@ -413,14 +414,12 @@
                     <div class="slide-subtitle"></div>
                     <div class="slide-title">Hardware and Sensory Input</div>
                     <div class="slide-details">
-                        <p>
                         <ul>
                             <li>Volumetric Scanning: Real-time 3D mapping of physical spaces using LiDAR and depth
                                 sensors.</li>
                             <li>Neural Interfaces: Direct brain-computer communication for seamless control.</li>
                             <li>Haptic Feedback: Advanced tactile systems that simulate touch and texture.</li>
                         </ul>
-                        </p>
                         <a href="hardware.html" target="_blank" class="action-btn">Initialize Scan</a>
                     </div>
                 </div>
@@ -435,7 +434,6 @@
                     <div class="slide-subtitle"> The Software Brain</div>
                     <div class="slide-title">Spatial Mapping and Tracking</div>
                     <div class="slide-details">
-                        <p>
                         <ul>
                             <li>Spatial Mapping: AI algorithms that create and update a 3D model of the environment.
                             </li>
@@ -443,7 +441,6 @@
                             <li>Predictive Tracking: Anticipating user movements and interactions for smoother
                                 experiences.</li>
                         </ul>
-                        </p>
                         <a href="software-brain.html" target="_blank" class="action-btn">Deploy Firewall</a>
                     </div>
                 </div>
@@ -458,7 +455,6 @@
                     <div class="slide-subtitle"></div>
                     <div class="slide-title">The Display and Optics Engine</div>
                     <div class="slide-details">
-                        <p>
                         <ul>
                             <li>Light Field Displays: Creating true 3D images that can be viewed from any angle without
                                 glasses.</li>
@@ -467,7 +463,6 @@
                             <li>Augmented Reality Overlays: Seamlessly blending digital content with the physical world.
                             </li>
                         </ul>
-                        </p>
                         <a href="optics.html" target="_blank" class="action-btn">Run Diagnostics</a>
                     </div>
                 </div>
@@ -482,7 +477,6 @@
                     <div class="slide-subtitle">Invisible Interfaces</div>
                     <div class="slide-title">Next-Gen User Interfaces </div>
                     <div class="slide-details">
-                        <p>
                         <ul>
                             <li>Gesture Recognition: Interacting with digital content through hand and body movements.
                             </li>
@@ -490,7 +484,6 @@
                             <li>Contextual Awareness: AI-driven interfaces that adapt to user behavior and environment.
                             </li>
                         </ul>
-                        </p>
                         <a href="gen-user.html" target="_blank" class="action-btn">Establish Link</a>
                     </div>
                 </div>
@@ -505,7 +498,6 @@
                     <div class="slide-subtitle"></div>
                     <div class="slide-title">Spatial Audio</div>
                     <div class="slide-details">
-                        <p>
                         <ul>
                             <li>3D Soundscapes: Audio that changes dynamically based on user position and environment.
                             </li>
@@ -514,8 +506,7 @@
                             <li>AI-Enhanced Audio: Real-time noise cancellation and audio enhancement based on context.
                             </li>
                         </ul>
-                        </p>
-                        <a href="" target="_blank" class="action-btn">Access Core</a>
+                        <a href="audio.html" class="action-btn">Explore Audio Demo</a>
                     </div>
                 </div>
             </div>
@@ -523,8 +514,8 @@
         </div>
 
         <div class="controls">
-            <button class="btn" id="prevBtn">&#10094;</button>
-            <button class="btn" id="nextBtn">&#10095;</button>
+            <button class="btn" id="prevBtn" type="button" aria-label="Previous topic">&#10094;</button>
+            <button class="btn" id="nextBtn" type="button" aria-label="Next topic">&#10095;</button>
         </div>
     </div>
 
@@ -554,6 +545,11 @@
 
             let normalizedIndex = ((currentIndex % totalSlides) + totalSlides) % totalSlides;
             slides[normalizedIndex].classList.add('active');
+            slides.forEach((slide, index) => {
+                const active = index === normalizedIndex;
+                slide.setAttribute('aria-hidden', String(!active));
+                slide.inert = !active;
+            });
         }
 
         nextBtn.addEventListener('click', () => {
@@ -566,6 +562,13 @@
             currentAngle += angleIncrement;
             currentIndex--;
             updateCarousel();
+        });
+
+        updateCarousel();
+        document.addEventListener('keydown', (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.key === 'ArrowRight') { currentAngle -= angleIncrement; currentIndex++; updateCarousel(); }
+            if (event.key === 'ArrowLeft') { currentAngle += angleIncrement; currentIndex--; updateCarousel(); }
         });
 
         // --- 2. AI KINETIC 3D MOUSE TRACKING ---

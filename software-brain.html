@@ -352,6 +352,7 @@
 
         // 2. 3D Action: Mouse Parallax
         document.addEventListener('mousemove', (e) => {
+            if (isAI) return;
             const x = (window.innerWidth / 2 - e.pageX) / 25;
             const y = (window.innerHeight / 2 - e.pageY) / 25;
             scene.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
@@ -363,6 +364,7 @@
             document.body.classList.toggle('ai-mode-active');
             const btn = document.querySelector('.btn-ai');
             btn.innerText = isAI ? "Stop Neural Scan" : "Initialize Neural Scan";
+            if (!isAI) scene.style.transform = "rotateY(0deg) rotateX(0deg)";
         }
     </script>
 </body>

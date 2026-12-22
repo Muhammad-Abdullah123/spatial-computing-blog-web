@@ -56,7 +56,7 @@ body {
 
 .mono-label {
     font-family: 'Fira Code', monospace;
-    color: var(rgb(16, 224, 224)); text-transform: uppercase;
+    color: var(--accent-cyan); text-transform: uppercase;
     font-size: 0.9rem; margin-bottom: 1rem;
     letter-spacing: 2px;
 }
@@ -78,7 +78,7 @@ body {
 /* CSS Grid Layout for Cards */
 .layer-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 450px), 1fr));
     gap: 3rem; padding: 5rem 10%;
     max-width: 1600px; margin: 0 auto;
 }

@@ -4,6 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore spatial computing through immersive articles and interactive demonstrations of hardware, software, interfaces, and real-world applications.">
+    <meta name="theme-color" content="#030305">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="SpatialOS | Spatial Computing Explorer">
+    <meta property="og:description" content="Explore the hardware, software, and experiences shaping spatial computing.">
     <title>SpatialOS // Next-Gen Computing</title>
     <style>
         /* Base Styling & Dark Theme */
@@ -321,15 +326,15 @@
         canvas.height = window.innerHeight;
 
         let particlesArray = [];
-        const numberOfParticles = 120;
+        const numberOfParticles = 64;
 
         class Particle {
             constructor() {
                 this.x = Math.random() * canvas.width;
                 this.y = Math.random() * canvas.height;
-                this.speedX = (Math.random() - 0.4) * 6;
-                this.speedY = (Math.random() - 0.5) * 6;
-                this.size = Math.random() * 2 + 2;
+                this.speedX = (Math.random() - 0.5) * 1.2;
+                this.speedY = (Math.random() - 0.5) * 1.2;
+                this.size = Math.random() * 1.2 + 1;
             }
 
             update() {
@@ -342,12 +347,9 @@
 
             draw() {
                 ctx.fillStyle = '#15e6e6'; // Updated to Neon Cyan
-                ctx.shadowBlur = 10;        // Added a slight glow effect
-                ctx.shadowColor = '#15e6e6';
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.shadowBlur = 0;         // Reset blur so it doesn't affect lines
             }
         }
 
@@ -359,18 +361,19 @@
         }
 
         function connect() {
-            let opacityValue = 1;
+            const maxDistance = 150;
+            const maxDistanceSquared = maxDistance * maxDistance;
+
             for (let a = 0; a < particlesArray.length; a++) {
-                for (let b = a; b < particlesArray.length; b++) {
-                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x))
-                        + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                for (let b = a + 1; b < particlesArray.length; b++) {
+                    const dx = particlesArray[a].x - particlesArray[b].x;
+                    const dy = particlesArray[a].y - particlesArray[b].y;
+                    const distanceSquared = dx * dx + dy * dy;
 
-                    if (distance < (canvas.width / 10) * (canvas.height / 10)) {
-                        opacityValue = 1 - (distance / 15000);
-
-                        // Lines now use a faded version of #15e6e6 instead of purple
-                        ctx.strokeStyle = `rgba(21, 230, 230, ${opacityValue})`;
-                        ctx.lineWidth = 1;
+                    if (distanceSquared < maxDistanceSquared) {
+                        const opacity = 1 - Math.sqrt(distanceSquared) / maxDistance;
+                        ctx.strokeStyle = `rgba(21, 230, 230, ${opacity * 0.45})`;
+                        ctx.lineWidth = 0.7;
                         ctx.beginPath();
                         ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
                         ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
@@ -380,26 +383,61 @@
             }
         }
 
-        function animate() {
-            requestAnimationFrame(animate);
-            ctx.fillStyle = 'rgba(3, 3, 5, 0.3)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        let animationFrameId = null;
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-            for (let i = 0; i < particlesArray.length; i++) {
-                particlesArray[i].update();
-                particlesArray[i].draw();
+        function drawFrame(updateParticles = true) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (updateParticles) {
+                particlesArray.forEach(particle => particle.update());
             }
+            particlesArray.forEach(particle => particle.draw());
             connect();
+        }
+
+        function animate() {
+            animationFrameId = null;
+            if (document.hidden || prefersReducedMotion.matches) return;
+            drawFrame();
+            animationFrameId = requestAnimationFrame(animate);
+        }
+
+        function startAnimation() {
+            if (!document.hidden && !prefersReducedMotion.matches && animationFrameId === null) {
+                animationFrameId = requestAnimationFrame(animate);
+            }
+        }
+
+        function stopAnimation() {
+            if (animationFrameId !== null) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
         }
 
         window.addEventListener('resize', () => {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
             init();
+            drawFrame(false);
         });
 
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopAnimation();
+            else startAnimation();
+        });
+
+        if (typeof prefersReducedMotion.addEventListener === 'function') {
+            prefersReducedMotion.addEventListener('change', () => {
+                stopAnimation();
+                drawFrame(false);
+                startAnimation();
+            });
+        }
+
         init();
-        animate();
+        drawFrame(false);
+        startAnimation();
 
         // Intersection Observer for Scroll Reveals
         const observer = new IntersectionObserver((entries) => {

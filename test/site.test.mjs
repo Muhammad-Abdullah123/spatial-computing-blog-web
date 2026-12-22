@@ -87,3 +87,21 @@ test("AI mode buttons update their pressed state without referencing an uninitia
     assert.ok(declarationIndex < useIndex, `${file} must declare btn before using it`);
   }
 });
+
+test("all pages provide search description and theme metadata", () => {
+  for (const file of pages) {
+    const html = readPage(file);
+    assert.match(html, /<meta[^>]+name=["']description["'][^>]+content=["'][^"']+["']/i, `${file} needs a useful meta description`);
+    assert.match(html, /<meta[^>]+name=["']theme-color["']/i, `${file} needs a theme color`);
+  }
+});
+
+test("landing particle animation avoids redundant work and respects user motion settings", () => {
+  const html = readPage("blog.html");
+  assert.match(html, /prefers-reduced-motion:\s*reduce/);
+  assert.match(html, /document\.hidden/);
+  assert.match(html, /cancelAnimationFrame/);
+  assert.match(html, /b = a \+ 1/);
+  assert.match(html, /distanceSquared/);
+  assert.doesNotMatch(html, /shadowBlur/);
+});

@@ -137,5 +137,5 @@ test("scroll reveal content stays visible when IntersectionObserver is unsupport
   assert.match(landing, /'IntersectionObserver' in window/);
   assert.match(landing, /revealElements\.forEach\(el => el\.classList\.add\('active'\)\)/);
   assert.match(cards, /'IntersectionObserver' in window/);
-  assert.match(cards, /cards\.forEach\(card => card\.classList\.add\('visible'\)\)/);
+  assert.match(cards, /revealCards\.forEach\(card => card\.classList\.add\('visible'\)\)/);
 });

@@ -347,12 +347,9 @@
 
             draw() {
                 ctx.fillStyle = '#15e6e6'; // Updated to Neon Cyan
-                ctx.shadowBlur = 10;        // Added a slight glow effect
-                ctx.shadowColor = '#15e6e6';
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.shadowBlur = 0;         // Reset blur so it doesn't affect lines
             }
         }
 
@@ -417,25 +414,30 @@
                 animationFrameId = null;
             }
         }
-            requestAnimationFrame(animate);
-            ctx.fillStyle = 'rgba(3, 3, 5, 0.3)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            for (let i = 0; i < particlesArray.length; i++) {
-                particlesArray[i].update();
-                particlesArray[i].draw();
-            }
-            connect();
-        }
 
         window.addEventListener('resize', () => {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
             init();
+            drawFrame(false);
         });
 
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopAnimation();
+            else startAnimation();
+        });
+
+        if (typeof prefersReducedMotion.addEventListener === 'function') {
+            prefersReducedMotion.addEventListener('change', () => {
+                stopAnimation();
+                drawFrame(false);
+                startAnimation();
+            });
+        }
+
         init();
-        animate();
+        drawFrame(false);
+        startAnimation();
 
         // Intersection Observer for Scroll Reveals
         const observer = new IntersectionObserver((entries) => {

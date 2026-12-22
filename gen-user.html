@@ -227,7 +227,7 @@
             threshold: 0.1
         };
 
-        const cards = document.querySelectorAll('.blog-card');
+        const revealCards = document.querySelectorAll('.blog-card');
 
         if ('IntersectionObserver' in window) {
             const observer = new IntersectionObserver((entries, observer) => {
@@ -239,10 +239,10 @@
                 });
             }, observerOptions);
 
-            cards.forEach(card => observer.observe(card));
+            revealCards.forEach(card => observer.observe(card));
         } else {
             // Keep card content visible in browsers without scroll-observer support.
-            cards.forEach(card => card.classList.add('visible'));
+            revealCards.forEach(card => card.classList.add('visible'));
         }
 
 

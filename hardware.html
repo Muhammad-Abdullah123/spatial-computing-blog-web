@@ -273,21 +273,23 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="responsive-accessibility.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <!-- Dynamic Friendly Background -->
     <div class="background-container" id="bgLayer"></div>
 
     <!-- UI Overlay -->
-    <div class="interface">
+    <div class="interface" id="main-content" role="main" tabindex="-1">
         <div class="header">
             <h1>SPATIAL UNIT S-1</h1>
             <p>Active Hardware Mapping</p>
         </div>
         <div class="controls">
-            <button id="aiBtn" onclick="toggleAI()">Start AI Analysis</button>
+            <button id="aiBtn" type="button" aria-pressed="false" onclick="toggleAI()">Start AI Analysis</button>
         </div>
     </div>
 
@@ -325,10 +327,7 @@
         </div>
     </div>
     <div>
-        <a href="slider.html">
-            <button style="position: absolute; bottom: 50px; right: 50px; pointer-events: auto; border-radius: 30px;">
-                <img src="home.png"> </button>
-        </a>
+        <a class="home-link" href="slider.html" aria-label="Back to platform"><img src="home.png" alt=""></a>
     </div>
 
     <script>
@@ -361,6 +360,7 @@
         function toggleAI() {
             isAI = !isAI;
             document.body.classList.toggle('ai-mode-active');
+            btn.setAttribute('aria-pressed', String(isAI));
             const btn = document.getElementById('aiBtn');
 
             if (isAI) {

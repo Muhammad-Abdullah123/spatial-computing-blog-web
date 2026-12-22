@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { basename, dirname, extname, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 
 const root = process.cwd();
 const pages = [
@@ -68,4 +68,22 @@ test("interactive spatial audio page and carousel keyboard controls are present"
   assert.match(slider, /ArrowRight/);
   assert.match(slider, /ArrowLeft/);
   assert.match(slider, /aria-hidden/);
+});
+
+
+test("AI mode buttons update their pressed state without referencing an uninitialized variable", () => {
+  for (const [file, selector] of [
+    ["hardware.html", "document.getElementById('aiBtn')"],
+    ["software-brain.html", "document.querySelector('.btn-ai')"]
+  ]) {
+    const html = readPage(file);
+    const toggle = html.match(/function toggleAI\(\)\s*\{([\s\S]*?)\n\s*\}/);
+    assert.ok(toggle, `${file} must define toggleAI()`);
+    const body = toggle[1];
+    const declarationIndex = body.indexOf(`const btn = ${selector};`);
+    const useIndex = body.indexOf("btn.setAttribute('aria-pressed'");
+    assert.notEqual(declarationIndex, -1, `${file} must select its AI button`);
+    assert.notEqual(useIndex, -1, `${file} must update aria-pressed`);
+    assert.ok(declarationIndex < useIndex, `${file} must declare btn before using it`);
+  }
 });

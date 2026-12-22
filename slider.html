@@ -21,7 +21,6 @@
             padding: 0;
             box-sizing: border-box;
             font-family: 'Segoe UI', system-ui, sans-serif;
-            user-select: none;
         }
 
         body {
@@ -382,9 +381,11 @@
             transform: scale(1.1);
         }
     </style>
+    <link rel="stylesheet" href="responsive-accessibility.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <canvas id="ai-matrix"></canvas>
 
@@ -392,12 +393,12 @@
         <div class="logo">SPATIAL<span>//</span>CORE</div>
         <nav>
             <a href="blog.html">HOME</a>
-            <a href="slider.html">PLATEFORM</a>
-            <a href="virtual-moving.html"> WORKING-Developers</a>
+            <a href="slider.html">PLATFORM</a>
+            <a href="virtual-moving.html">HAND TRACKING</a>
         </nav>
     </header>
 
-    <div class="scene">
+    <div class="scene" id="main-content" role="main" tabindex="-1">
 
         <div class="flow-ring ring-1"></div>
         <div class="flow-ring ring-2"></div>
@@ -513,8 +514,8 @@
         </div>
 
         <div class="controls">
-            <button class="btn" id="prevBtn">&#10094;</button>
-            <button class="btn" id="nextBtn">&#10095;</button>
+            <button class="btn" id="prevBtn" type="button" aria-label="Previous topic">&#10094;</button>
+            <button class="btn" id="nextBtn" type="button" aria-label="Next topic">&#10095;</button>
         </div>
     </div>
 
@@ -544,6 +545,11 @@
 
             let normalizedIndex = ((currentIndex % totalSlides) + totalSlides) % totalSlides;
             slides[normalizedIndex].classList.add('active');
+            slides.forEach((slide, index) => {
+                const active = index === normalizedIndex;
+                slide.setAttribute('aria-hidden', String(!active));
+                slide.inert = !active;
+            });
         }
 
         nextBtn.addEventListener('click', () => {
@@ -556,6 +562,13 @@
             currentAngle += angleIncrement;
             currentIndex--;
             updateCarousel();
+        });
+
+        updateCarousel();
+        document.addEventListener('keydown', (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.key === 'ArrowRight') { currentAngle -= angleIncrement; currentIndex++; updateCarousel(); }
+            if (event.key === 'ArrowLeft') { currentAngle += angleIncrement; currentIndex--; updateCarousel(); }
         });
 
         // --- 2. AI KINETIC 3D MOUSE TRACKING ---

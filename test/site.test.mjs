@@ -119,7 +119,7 @@ test("landing particle animation avoids redundant work and respects user motion 
 test("all inline JavaScript parses without syntax errors", () => {
   for (const file of pages) {
     const html = readPage(file);
-    const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
       .map(match => match[1])
       .filter(source => source.trim());
     scripts.forEach((source, index) => {
@@ -135,7 +135,7 @@ test("scroll reveal content stays visible when IntersectionObserver is unsupport
   const landing = readPage("blog.html");
   const cards = readPage("gen-user.html");
   assert.match(landing, /'IntersectionObserver' in window/);
-  assert.match(landing, /revealElements\\.forEach\\(el => el\\.classList\\.add\\('active'\\)\\)/);
+  assert.match(landing, /revealElements\.forEach\(el => el\.classList\.add\('active'\)\)/);
   assert.match(cards, /'IntersectionObserver' in window/);
-  assert.match(cards, /cards\\.forEach\\(card => card\\.classList\\.add\\('visible'\\)\\)/);
+  assert.match(cards, /cards\.forEach\(card => card\.classList\.add\('visible'\)\)/);
 });

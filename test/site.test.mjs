@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { Script } from "node:vm";
 
 const root = process.cwd();
 const pages = [
@@ -112,4 +113,29 @@ test("landing particle animation avoids redundant work and respects user motion 
   assert.match(html, /b = a \+ 1/);
   assert.match(html, /distanceSquared/);
   assert.doesNotMatch(html, /shadowBlur/);
+});
+
+
+test("all inline JavaScript parses without syntax errors", () => {
+  for (const file of pages) {
+    const html = readPage(file);
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+      .map(match => match[1])
+      .filter(source => source.trim());
+    scripts.forEach((source, index) => {
+      assert.doesNotThrow(
+        () => new Script(source, { filename: file + " inline script " + (index + 1) }),
+        file + " contains invalid JavaScript in inline script " + (index + 1)
+      );
+    });
+  }
+});
+
+test("scroll reveal content stays visible when IntersectionObserver is unsupported", () => {
+  const landing = readPage("blog.html");
+  const cards = readPage("gen-user.html");
+  assert.match(landing, /'IntersectionObserver' in window/);
+  assert.match(landing, /revealElements\.forEach\(el => el\.classList\.add\('active'\)\)/);
+  assert.match(cards, /'IntersectionObserver' in window/);
+  assert.match(cards, /revealCards\.forEach\(card => card\.classList\.add\('visible'\)\)/);
 });

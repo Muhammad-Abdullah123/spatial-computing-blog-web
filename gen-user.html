@@ -227,19 +227,23 @@
             threshold: 0.1
         };
 
-        const observer = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    // Optional: Stop observing once revealed
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, observerOptions);
+        const revealCards = document.querySelectorAll('.blog-card');
 
-        document.querySelectorAll('.blog-card').forEach(card => {
-            observer.observe(card);
-        });
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            revealCards.forEach(card => observer.observe(card));
+        } else {
+            // Keep card content visible in browsers without scroll-observer support.
+            revealCards.forEach(card => card.classList.add('visible'));
+        }
 
 
         // --- 2. Interactive 3D Parallax Effect ---

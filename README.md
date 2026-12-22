@@ -102,6 +102,13 @@ If your system uses the `python3` command, run `python3 -m http.server 5500` ins
 ```text
 spatial-computing-blog-web/
 ├── README.md
+├── package.json
+├── responsive-accessibility.css
+├── test/
+│   └── site.test.mjs
+├── .github/
+│   └── workflows/
+│       └── site-quality.yml
 ├── blog.html
 ├── slider.html
 ├── hardware.html
@@ -117,6 +124,22 @@ spatial-computing-blog-web/
 ```
 
 The project currently uses individual HTML pages and stylesheets rather than a framework-based application structure.
+
+## ♿ Responsive and accessible UX
+
+A shared `responsive-accessibility.css` layer keeps navigation, content widths, focus states, skip links, touch targets, and reduced-motion preferences consistent across pages. The carousel also supports keyboard arrow navigation and removes inactive slides from keyboard focus. The camera and 3D demonstrations still depend on browser capabilities and should be checked on real devices before production use.
+
+## 🧪 Quality checks
+
+The project includes a dependency-free Node.js validation suite for core page structure, responsive stylesheet loading, skip-link targets, duplicate IDs, image alternative text, local references, and key interactive controls.
+
+```bash
+npm test
+# or
+npm run validate
+```
+
+These checks are static regression checks. They do not replace visual testing in browsers, assistive-technology testing, or real-device camera testing.
 
 ## 🌐 Browser and permissions
 
@@ -139,9 +162,9 @@ The project is being improved with responsive layouts, keyboard-friendly control
 
 ## 🛠️ Future improvements
 
-- Add consistent mobile navigation and responsive QA across every page.
-- Add automated checks for HTML validity, broken internal links, and JavaScript errors.
-- Improve reduced-motion support and keyboard access for interactive hotspots.
+- Complete visual QA at 320px, 375px, 768px, 1024px, and wide desktop breakpoints.
+- Add full HTML validation and browser-based accessibility checks.
+- Improve reduced-motion support and keyboard access for remaining interactive hotspots.
 - Add real project screenshots and a short demo video.
 - Add a clear license and contribution guidelines before accepting external contributions.
 

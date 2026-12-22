@@ -1,43 +1,176 @@
 /* Shared responsive and accessibility layer */
-:root { color-scheme: dark; scroll-behavior: smooth; --focus-ring:#b7a7ff; }
-html { min-width:320px; scroll-padding-top:6rem; }
-body { min-width:320px; overflow-wrap:anywhere; }
-img,video,canvas,svg { max-width:100%; }
-img { height:auto; }
-button,input,select,textarea { font:inherit; }
-a,button,input,select,textarea { touch-action:manipulation; }
-:focus-visible { outline:3px solid var(--focus-ring)!important; outline-offset:4px!important; }
-.skip-link { position:fixed; z-index:10000; top:12px; left:12px; padding:12px 16px; border-radius:10px; color:#061018; background:#65edf5; font-weight:800; transform:translateY(-160%); transition:transform .2s ease; }
-.skip-link:focus { transform:translateY(0); }
-#main-content { scroll-margin-top:2rem; }
-button,.action-btn,.cta-btn { min-height:44px; }
-.home-link { position:fixed; z-index:500; right:max(18px,env(safe-area-inset-right)); bottom:max(18px,env(safe-area-inset-bottom)); display:inline-flex; align-items:center; justify-content:center; width:48px; height:48px; border:1px solid rgba(0,229,255,.65); border-radius:50%; background:rgba(3,8,18,.88); box-shadow:0 8px 28px rgba(0,0,0,.35); }
-.home-link img { width:22px; height:22px; object-fit:contain; }
-@media(max-width:900px){ header{padding:18px 5%!important} nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px 18px} nav a{margin-left:0!important} }
-@media(max-width:700px){
- header{gap:14px;align-items:flex-start!important;flex-direction:column}
- nav{width:100%;justify-content:flex-start}
- nav a{font-size:.82rem!important;letter-spacing:.08em!important}
- main{min-height:auto;padding-top:120px!important;padding-bottom:48px!important}
- .hero-text h1{font-size:clamp(2.6rem,12vw,4rem)!important}
- .hero-text p,.hero-sub{font-size:1rem!important}
- .hero-visual{min-height:300px;height:min(90vw,430px)!important;width:100%}
- .ring-outer{width:min(78vw,340px)!important;height:min(78vw,340px)!important}
- .ring-inner{width:min(58vw,250px)!important;height:min(58vw,250px)!important}
- .pic-3d{width:min(78vw,330px)!important;height:min(48vw,210px)!important}
- .ui-top-right{right:-8px!important}.ui-bottom-left{left:-8px!important}
- .content-wrapper{padding:110px 16px 48px!important}
- .post-card{grid-template-columns:1fr!important;padding:22px!important;gap:20px!important;margin-bottom:48px!important}
- .layer-grid{grid-template-columns:minmax(0,1fr)!important;padding:2rem 5%!important;gap:1.5rem!important}
- .card-body{padding:1.5rem!important}
- .hero-header{min-height:70vh;height:auto!important;padding:130px 6% 40px!important}
- .top-nav{padding:1rem 5%!important;flex-wrap:wrap;gap:1rem}
- .nav-items{display:flex;flex-wrap:wrap;gap:.75rem}
- .nav-items a{margin:0!important}
- .vision-window{width:min(94vw,900px)!important}
- .gesture-dock{max-width:94vw;flex-wrap:wrap}
- .interface,.hud{width:100%;padding:24px 18px!important}
+:root {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  --focus-ring: #b7a7ff;
 }
-@media(max-width:480px){.logo{font-size:1.25rem!important;letter-spacing:2px!important}.controls{gap:10px!important}.btn,.action-btn,.cta-btn{padding:12px 16px!important}.slide{padding:14px!important}.slide-title{font-size:clamp(1.4rem,7vw,2rem)!important}.slide-details{font-size:.9rem!important}.home-link{width:44px;height:44px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal,.reveal-up{opacity:1!important;transform:none!important}}
-@media(hover:none){.layer-card:hover,.post-card:hover{transform:none}}
+html {
+  min-width: 320px;
+  scroll-padding-top: 6rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-width: 320px;
+  overflow-wrap: anywhere;
+}
+img, video, canvas, svg { max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; }
+a, button, input, select, textarea { touch-action: manipulation; }
+:focus-visible {
+  outline: 3px solid var(--focus-ring) !important;
+  outline-offset: 4px !important;
+}
+.skip-link {
+  position: fixed;
+  z-index: 10000;
+  top: 12px;
+  left: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: #061018;
+  background: #65edf5;
+  font-weight: 800;
+  transform: translateY(-160%);
+  transition: transform .2s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+#main-content { scroll-margin-top: 2rem; }
+button, .action-btn, .cta-btn { min-height: 44px; }
+
+/* Navigation must wrap instead of forcing horizontal scrolling. */
+header, nav, .navbar, .top-nav, .nav-items, .nav-link {
+  min-width: 0;
+  max-width: 100%;
+}
+nav, .nav-items, .nav-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+nav a, .nav-items a, .nav-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.home-link {
+  position: fixed;
+  z-index: 500;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(0,229,255,.65);
+  border-radius: 50%;
+  background: rgba(3,8,18,.88);
+  box-shadow: 0 8px 28px rgba(0,0,0,.35);
+}
+.home-link img { width: 22px; height: 22px; object-fit: contain; }
+
+@media (max-width: 900px) {
+  header { padding: 18px 5% !important; }
+  nav { justify-content: flex-end; }
+  nav a { margin-left: 0 !important; }
+}
+@media (max-width: 700px) {
+  header {
+    width: 100%;
+    gap: 14px;
+    align-items: flex-start !important;
+    flex-direction: column;
+  }
+  nav {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px 14px;
+  }
+  nav a {
+    font-size: .82rem !important;
+    letter-spacing: .08em !important;
+  }
+  main {
+    min-height: auto;
+    padding-top: 120px !important;
+    padding-bottom: 48px !important;
+  }
+  .hero-text h1 { font-size: clamp(2.6rem, 12vw, 4rem) !important; }
+  .hero-text p, .hero-sub { font-size: 1rem !important; }
+  .hero-visual {
+    min-height: 300px;
+    height: min(90vw, 430px) !important;
+    width: 100%;
+  }
+  .ring-outer {
+    width: min(78vw, 340px) !important;
+    height: min(78vw, 340px) !important;
+  }
+  .ring-inner {
+    width: min(58vw, 250px) !important;
+    height: min(58vw, 250px) !important;
+  }
+  .pic-3d {
+    width: min(78vw, 330px) !important;
+    height: min(48vw, 210px) !important;
+  }
+  .ui-top-right { right: -8px !important; }
+  .ui-bottom-left { left: -8px !important; }
+  .content-wrapper { padding: 110px 16px 48px !important; }
+  .post-card {
+    grid-template-columns: 1fr !important;
+    padding: 22px !important;
+    gap: 20px !important;
+    margin-bottom: 48px !important;
+  }
+  .layer-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 2rem 5% !important;
+    gap: 1.5rem !important;
+  }
+  .card-body { padding: 1.5rem !important; }
+  .hero-header {
+    min-height: 70vh;
+    height: auto !important;
+    padding: 130px 6% 40px !important;
+  }
+  .top-nav {
+    padding: 1rem 5% !important;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .nav-items { gap: .5rem .75rem; }
+  .nav-items a { margin: 0 !important; }
+  .vision-window { width: min(94vw, 900px) !important; }
+  .gesture-dock { max-width: 94vw; flex-wrap: wrap; }
+  .interface, .hud { width: 100%; padding: 24px 18px !important; }
+}
+@media (max-width: 480px) {
+  .logo { font-size: 1.25rem !important; letter-spacing: 2px !important; }
+  .controls { gap: 10px !important; }
+  .btn, .action-btn, .cta-btn { padding: 12px 16px !important; }
+  .slide { padding: 14px !important; }
+  .slide-title { font-size: clamp(1.4rem, 7vw, 2rem) !important; }
+  .slide-details { font-size: .9rem !important; }
+  .home-link { width: 44px; height: 44px; }
+}
+@media (max-width: 360px) {
+  nav, .nav-items, .nav-link { gap: 6px 10px; }
+  nav a, .nav-items a, .nav-link a { font-size: .76rem !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal, .reveal-up { opacity: 1 !important; transform: none !important; }
+}
+@media (hover: none) {
+  .layer-card:hover, .post-card:hover { transform: none; }
+}

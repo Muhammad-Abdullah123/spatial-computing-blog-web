@@ -70,7 +70,6 @@ test("interactive spatial audio page and carousel keyboard controls are present"
   assert.match(slider, /aria-hidden/);
 });
 
-
 test("AI mode buttons update their pressed state without referencing an uninitialized variable", () => {
   for (const [file, selector] of [
     ["hardware.html", "document.getElementById('aiBtn')"],
@@ -94,6 +93,15 @@ test("all pages provide search description and theme metadata", () => {
     assert.match(html, /<meta[^>]+name=["']description["'][^>]+content=["'][^"']+["']/i, `${file} needs a useful meta description`);
     assert.match(html, /<meta[^>]+name=["']theme-color["']/i, `${file} needs a theme color`);
   }
+});
+
+test("shared responsive layer keeps navigation touch-friendly and motion-aware", () => {
+  const css = readFileSync(resolve(root, "responsive-accessibility.css"), "utf8");
+  assert.match(css, /nav[\s\S]*flex-wrap:\s*wrap/);
+  assert.match(css, /nav a[\s\S]*min-height:\s*44px/);
+  assert.match(css, /max-width:\s*360px/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /:focus-visible/);
 });
 
 test("landing particle animation avoids redundant work and respects user motion settings", () => {

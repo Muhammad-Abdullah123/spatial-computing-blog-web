@@ -359,10 +359,10 @@
 
         // 3. AI Mode
         function toggleAI() {
+            const btn = document.querySelector('.btn-ai');
             isAI = !isAI;
             document.body.classList.toggle('ai-mode-active');
             btn.setAttribute('aria-pressed', String(isAI));
-            const btn = document.querySelector('.btn-ai');
             btn.innerText = isAI ? "Stop Neural Scan" : "Initialize Neural Scan";
             if (!isAI) scene.style.transform = "rotateY(0deg) rotateX(0deg)";
         }

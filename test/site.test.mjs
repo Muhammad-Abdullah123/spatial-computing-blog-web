@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { basename, dirname, extname, resolve } from "node:path";
+
+const root = process.cwd();
+const pages = [
+  "blog.html",
+  "slider.html",
+  "hardware.html",
+  "software-brain.html",
+  "optics.html",
+  "gen-user.html",
+  "virtual-moving.html",
+  "audio.html"
+];
+
+function readPage(file) {
+  return readFileSync(resolve(root, file), "utf8");
+}
+
+test("all entry pages exist and declare responsive, accessible document basics", () => {
+  for (const file of pages) {
+    assert.ok(existsSync(resolve(root, file)), `Missing page: ${file}`);
+    const html = readPage(file);
+    assert.match(html, /<html[^>]+lang=/i, `${file} needs a document language`);
+    assert.match(html, /name=["']viewport["']/i, `${file} needs a viewport meta tag`);
+    assert.match(html, /responsive-accessibility\.css/i, `${file} must load shared UX styles`);
+    assert.match(html, /class=["'][^"']*skip-link/i, `${file} needs a skip link`);
+    assert.match(html, /id=["']main-content["']/i, `${file} needs a main content target`);
+  }
+});
+
+test("all local page and asset references resolve", () => {
+  const missing = [];
+  for (const file of pages) {
+    const html = readPage(file);
+    const refs = [...html.matchAll(/(?:href|src)=["']([^"'#]+)["']/gi)].map(match => match[1]);
+    for (const ref of refs) {
+      if (/^(?:https?:|mailto:|tel:|data:|blob:|javascript:|\/\/)/i.test(ref)) continue;
+      const clean = decodeURIComponent(ref.split("?")[0].split("#")[0]);
+      if (!clean || clean.startsWith("#")) continue;
+      const target = resolve(root, dirname(file), clean);
+      if (!existsSync(target)) missing.push(`${file} -> ${ref}`);
+    }
+  }
+  assert.deepEqual(missing, [], `Broken local references:\n${missing.join("\n")}`);
+});
+
+test("page IDs are unique and every image has alternative text", () => {
+  for (const file of pages) {
+    const html = readPage(file);
+    const ids = [...html.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
+    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+    assert.deepEqual([...new Set(duplicates)], [], `${file} contains duplicate IDs`);
+    const images = [...html.matchAll(/<img\b[^>]*>/gi)].map(match => match[0]);
+    for (const image of images) {
+      assert.match(image, /\balt=["'][^"']*["']/i, `${file} has an image without alt text: ${image}`);
+    }
+  }
+});
+
+test("interactive spatial audio page and carousel keyboard controls are present", () => {
+  const audio = readPage("audio.html");
+  const slider = readPage("slider.html");
+  assert.match(audio, /createStereoPanner/);
+  assert.match(audio, /aria-live=["']polite["']/);
+  assert.match(slider, /ArrowRight/);
+  assert.match(slider, /ArrowLeft/);
+  assert.match(slider, /aria-hidden/);
+});
